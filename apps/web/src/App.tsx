@@ -4,7 +4,7 @@ type Issue = {
   title: string
   status: "todo" | "done"
 }
-const issues: Issue[] = [
+const initialIssues: Issue[] = [
   {
     id: 1,
     title: "Issue首页",
@@ -26,22 +26,32 @@ function App() {
   const [filterStatus, setFilterStatus] = useState<"all" | "todo" | "done">(
     "all",
   )
+  const [inputError, setInputError] = useState("")
+  const [issues, setIssues] = useState<Issue[]>(initialIssues)
   const [createIssueTitle, setCreateIssueTitle] = useState("")
+  const [selectedIssueId, setSelectedIssueId] = useState<number | null>(null)
+
   const visibleIssues = issues.filter(
     (issue) => filterStatus === "all" || issue.status === filterStatus,
   )
+  const selectedIssue = issues.find((issue) => issue.id === selectedIssueId)
   const handleCreateIssue = () => {
-    if (createIssueTitle.trim() === "") {
+    const title = createIssueTitle.trim()
+    if (title === "") {
+      setInputError("问题标题不能为空")
       return
     }
     const newIssue: Issue = {
       id: issues.length + 1,
-      title: createIssueTitle,
+      title: title,
       status: "todo",
     }
-    issues.unshift(newIssue)
+    setIssues([newIssue, ...issues])
+    setFilterStatus("all")
+    setInputError("")
     setCreateIssueTitle("")
   }
+
   return (
     <main>
       <h1>Mini Linear</h1>
@@ -54,22 +64,50 @@ function App() {
       >
         已完成
       </button>
-      <div>
-        <input
-          value={createIssueTitle}
-          onChange={(e) => setCreateIssueTitle(e.target.value)}
-        ></input>
-        <button onClick={handleCreateIssue}>创建</button>
+      <div
+        style={{
+          width: "300px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+        }}
+      >
+        <div>
+          <input
+            value={createIssueTitle}
+            onChange={(e) => setCreateIssueTitle(e.target.value)}
+            style={{ borderColor: inputError ? "red" : undefined }}
+          ></input>
+          <button onClick={handleCreateIssue}>创建</button>
+        </div>
+        {inputError && <span style={{ color: "red" }}>{inputError}</span>}
       </div>
       <ul>
         {visibleIssues.map((issue) => {
           return (
-            <li key={issue.id}>
+            <li key={issue.id} onClick={() => setSelectedIssueId(issue.id)}>
               {issue.id}: {issue.title}
             </li>
           )
         })}
       </ul>
+      {selectedIssue && (
+        <div style={{ marginTop: "16px" }}>
+          <div>
+            <span style={{ marginRight: "8px" }}>详情页</span>
+            <button onClick={() => setSelectedIssueId(null)}>关闭详情</button>
+          </div>
+
+          <ul>
+            {selectedIssueId !== null && (
+              <li>
+                {selectedIssue?.title}:{selectedIssue?.status}:
+                {selectedIssue?.id}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
     </main>
   )
 }
